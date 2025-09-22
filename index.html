@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grocery Shop Management</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f4f6f9;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+    }
+    input, button {
+      padding: 8px;
+      margin: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      cursor: pointer;
+      background: #007BFF;
+      color: white;
+      border: none;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #007BFF;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Grocery Shop Management</h1>
+  <div class="container">
+    <h3>Add / Update Item</h3>
+    <input type="text" id="itemName" placeholder="Item Name">
+    <input type="number" id="itemQty" placeholder="Quantity">
+    <input type="number" id="itemPrice" placeholder="Price">
+    <button onclick="addItem()">Add / Update</button>
+
+    <h3>Search Item</h3>
+    <input type="text" id="searchBox" placeholder="Enter item to search">
+    <button onclick="searchItem()">Search</button>
+    <p id="searchResult"></p>
+
+    <h3>Grocery Stock</h3>
+    <table id="groceryTable">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Quantity</th>
+          <th>Price (₹)</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    let groceryData = JSON.parse(localStorage.getItem("groceryData")) || {};
+
+    function saveData() {
+      localStorage.setItem("groceryData", JSON.stringify(groceryData));
+    }
+
+    function renderTable() {
+      let tbody = document.querySelector("#groceryTable tbody");
+      tbody.innerHTML = "";
+      for (let item in groceryData) {
+        let row = `<tr>
+          <td>${item}</td>
+          <td>${groceryData[item].quantity}</td>
+          <td>₹${groceryData[item].price}</td>
+          <td><button onclick="removeItem('${item}')">Delete</button></td>
+        </tr>`;
+        tbody.innerHTML += row;
+      }
+    }
+
+    function addItem() {
+      let name = document.getElementById("itemName").value.trim();
+      let qty = document.getElementById("itemQty").value;
+      let price = document.getElementById("itemPrice").value;
+
+      if (!name || !qty || !price) {
+        alert("Please fill all fields");
+        return;
+      }
+
+      groceryData[name] = { quantity: parseInt(qty), price: parseFloat(price) };
+      saveData();
+      renderTable();
+      document.getElementById("itemName").value = "";
+      document.getElementById("itemQty").value = "";
+      document.getElementById("itemPrice").value = "";
+    }
+
+    function removeItem(item) {
+      delete groceryData[item];
+      saveData();
+      renderTable();
+    }
+
+    function searchItem() {
+      let searchValue = document.getElementById("searchBox").value.trim();
+      let result = document.getElementById("searchResult");
+      if (groceryData[searchValue]) {
+        result.textContent = `${searchValue} - Quantity: ${groceryData[searchValue].quantity}, Price: ₹${groceryData[searchValue].price}`;
+      } else {
+        result.textContent = "Item not found.";
+      }
+    }
+
+    // Initial render
+    renderTable();
+  </script>
+
+</body>
+</html>
